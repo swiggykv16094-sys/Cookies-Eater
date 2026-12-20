@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.scanner_state.json
+valid_netflix_tokens_*.txt

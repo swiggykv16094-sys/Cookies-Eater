@@ -1,0 +1,6 @@
+requests
+urllib3
+packport @ https://github.com/puretechteam/packport/archive/refs/tags/v0.4.0.zip
+fastapi
+uvicorn
+python-multipart
