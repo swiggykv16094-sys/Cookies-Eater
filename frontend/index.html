@@ -3,19 +3,22 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>🍪 Cookies Eater — Netflix NFToken Platform</title>
+<title>🍪 Cookies Eater — Netflix NFToken Scanner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
   :root {
     --nf-red: #e50914;
+    --nf-red-bright: #ff3b3b;
     --cyber-green: #00ff9c;
     --cyber-cyan: #00e5ff;
+    --cyber-amber: #ffd166;
     --bg-deep: #030407;
-    --bg-panel: rgba(12, 14, 22, 0.82);
-    --text-main: #f3f5f7;
-    --text-dim: #8b98a5;
+    --bg-panel: rgba(11, 13, 20, 0.86);
+    --border-subtle: rgba(255, 255, 255, 0.09);
+    --text-main: #f4f6f9;
+    --text-dim: #8a98a8;
   }
   * { box-sizing: border-box; }
   html, body {
@@ -25,6 +28,8 @@
     background: var(--bg-deep);
     color: var(--text-main);
     font-family: 'Rajdhani', system-ui, sans-serif;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
   #space-canvas {
@@ -39,9 +44,9 @@
     z-index: 0;
     pointer-events: none;
     background:
-      radial-gradient(900px 500px at 15% 10%, rgba(229, 9, 20, 0.20), transparent 60%),
-      radial-gradient(800px 500px at 85% 20%, rgba(120, 0, 255, 0.14), transparent 65%),
-      radial-gradient(700px 500px at 50% 100%, rgba(0, 229, 255, 0.10), transparent 65%);
+      radial-gradient(900px 520px at 12% 8%, rgba(229, 9, 20, 0.22), transparent 62%),
+      radial-gradient(820px 520px at 88% 18%, rgba(110, 0, 255, 0.16), transparent 65%),
+      radial-gradient(760px 520px at 50% 105%, rgba(0, 229, 255, 0.10), transparent 65%);
   }
   .scanlines {
     position: fixed;
@@ -50,19 +55,19 @@
     pointer-events: none;
     background: repeating-linear-gradient(
       to bottom,
-      rgba(255,255,255,0.025) 0px,
-      rgba(255,255,255,0.025) 1px,
+      rgba(255,255,255,0.018) 0px,
+      rgba(255,255,255,0.018) 1px,
       transparent 2px,
       transparent 4px
     );
-    mix-blend-mode: overlay;
+    opacity: 0.55;
   }
   .app {
     position: relative;
     z-index: 2;
-    max-width: 1180px;
+    max-width: 1160px;
     margin: 0 auto;
-    padding: 28px 20px 60px;
+    padding: 26px 20px 54px;
   }
   header {
     display: flex;
@@ -70,149 +75,95 @@
     align-items: center;
     gap: 16px;
     flex-wrap: wrap;
-    margin-bottom: 26px;
+    margin-bottom: 22px;
   }
   .brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 13px;
   }
   .brand-icon {
-    font-size: 34px;
-    filter: drop-shadow(0 0 12px rgba(229,9,20,.8));
-    animation: float 3.5s ease-in-out infinite;
-  }
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-5px); }
+    font-size: 36px;
+    filter: drop-shadow(0 0 14px rgba(229, 9, 20, 0.85));
   }
   .brand-title {
     font-family: 'Orbitron', sans-serif;
     font-weight: 900;
-    font-size: clamp(1.35rem, 3vw, 2rem);
+    font-size: clamp(1.4rem, 3vw, 2rem);
     letter-spacing: 2px;
     line-height: 1;
-    background: linear-gradient(90deg, #ff2a2a, #e50914 45%, #ff7b7b);
+    background: linear-gradient(90deg, #ff3b3b, #e50914 50%, #ff8888);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    text-shadow: 0 0 24px rgba(229,9,20,.35);
   }
   .brand-sub {
     font-family: 'Share Tech Mono', monospace;
-    font-size: 0.74rem;
-    color: var(--cyber-green);
-    letter-spacing: 1.5px;
-    margin-top: 2px;
+    font-size: 0.78rem;
+    color: var(--cyber-cyan);
+    letter-spacing: 1.4px;
+    margin-top: 4px;
   }
-  .status-pill {
+  .sys-pill {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 7px 13px;
-    border: 1px solid rgba(0,255,156,0.35);
+    padding: 7px 14px;
+    border: 1px solid rgba(0, 255, 156, 0.35);
     border-radius: 999px;
-    background: rgba(0,255,156,0.07);
+    background: rgba(0, 255, 156, 0.06);
     font-family: 'Share Tech Mono', monospace;
-    font-size: 0.75rem;
+    font-size: 0.76rem;
     color: var(--cyber-green);
   }
-  .status-dot {
+  .sys-dot {
     width: 8px; height: 8px; border-radius: 50%;
     background: var(--cyber-green);
     box-shadow: 0 0 10px var(--cyber-green);
-    animation: pulse 1.8s infinite;
   }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: .45; transform: scale(.8); }
-  }
+  .sys-pill.warn { border-color: rgba(255, 209, 102, 0.45); color: var(--cyber-amber); background: rgba(255, 209, 102, 0.08); }
+  .sys-pill.warn .sys-dot { background: var(--cyber-amber); box-shadow: 0 0 10px var(--cyber-amber); }
+  .sys-pill.off { border-color: rgba(255, 77, 77, 0.45); color: #ff6b6b; background: rgba(255, 77, 77, 0.08); }
+  .sys-pill.off .sys-dot { background: #ff4d4d; box-shadow: 0 0 10px #ff4d4d; }
+
   .card {
     background: var(--bg-panel);
-    border: 1px solid rgba(255,255,255,0.09);
+    border: 1px solid var(--border-subtle);
     border-radius: 14px;
     padding: 20px;
     backdrop-filter: blur(10px);
-    box-shadow: 0 12px 40px rgba(0,0,0,.55), inset 0 0 0 1px rgba(229,9,20,0.08);
-    margin-bottom: 20px;
+    box-shadow: 0 12px 42px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(229, 9, 20, 0.08);
+    margin-bottom: 18px;
   }
   .section-title {
     font-family: 'Orbitron', sans-serif;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     letter-spacing: 2px;
     color: #ff6b6b;
     margin: 0 0 14px;
     text-transform: uppercase;
   }
-  .backend-row {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-  input[type="text"], input[type="number"] {
-    background: rgba(0,0,0,0.55);
-    border: 1px solid rgba(255,255,255,0.15);
-    color: var(--text-main);
-    padding: 11px 14px;
-    border-radius: 8px;
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.9rem;
-    outline: none;
-    transition: border-color .2s, box-shadow .2s;
-  }
-  input[type="text"]:focus, input[type="number"]:focus {
-    border-color: var(--nf-red);
-    box-shadow: 0 0 0 3px rgba(229,9,20,0.22);
-  }
-  #backend-url { flex: 1; min-width: 260px; }
-  button {
-    cursor: pointer;
-    border: none;
-    border-radius: 8px;
-    padding: 11px 20px;
-    font-family: 'Orbitron', sans-serif;
-    font-size: 0.82rem;
-    font-weight: 700;
-    letter-spacing: 1px;
-    color: #fff;
-    background: linear-gradient(135deg, #e50914, #b20710);
-    box-shadow: 0 0 18px rgba(229,9,20,.35);
-    transition: transform .15s, box-shadow .2s;
-  }
-  button:hover { transform: translateY(-1px); box-shadow: 0 0 26px rgba(229,9,20,.65); }
-  button:active { transform: translateY(0); }
-  button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-  button.ghost {
-    background: transparent;
-    border: 1px solid rgba(255,255,255,0.25);
-    color: var(--text-main);
-    box-shadow: none;
-  }
-  button.ghost:hover { border-color: var(--cyber-cyan); color: var(--cyber-cyan); box-shadow: 0 0 14px rgba(0,229,255,.25); }
-  button.green {
-    background: linear-gradient(135deg, #00b377, #008f5a);
-    box-shadow: 0 0 18px rgba(0,255,156,.28);
-  }
+
+  /* Upload */
   .dropzone {
-    border: 2px dashed rgba(229,9,20,0.45);
+    border: 2px dashed rgba(229, 9, 20, 0.48);
     border-radius: 12px;
-    padding: 34px 20px;
+    padding: 32px 20px;
     text-align: center;
-    background: rgba(229,9,20,0.04);
-    transition: background .2s, border-color .2s;
+    background: rgba(229, 9, 20, 0.04);
+    transition: background .2s, border-color .2s, box-shadow .2s;
     cursor: pointer;
   }
   .dropzone.dragover {
-    background: rgba(229,9,20,0.14);
-    border-color: #ff4d4d;
-    box-shadow: inset 0 0 40px rgba(229,9,20,.15);
+    background: rgba(229, 9, 20, 0.15);
+    border-color: var(--nf-red-bright);
+    box-shadow: inset 0 0 45px rgba(229, 9, 20, 0.18);
   }
   .dropzone .icon { font-size: 42px; margin-bottom: 8px; }
-  .dropzone .main-txt { font-weight: 700; font-size: 1.05rem; }
+  .dropzone .main-txt { font-weight: 700; font-size: 1.12rem; color: #fff; }
   .dropzone .sub-txt {
     font-family: 'Share Tech Mono', monospace;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: var(--text-dim);
     margin-top: 6px;
   }
@@ -221,119 +172,180 @@
     gap: 10px;
     flex-wrap: wrap;
     justify-content: center;
+    margin-top: 16px;
+  }
+
+  .selection-box {
+    display: none;
     margin-top: 14px;
-  }
-  .file-chip-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 12px;
-  }
-  .chip {
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.75rem;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: rgba(0,229,255,0.09);
-    border: 1px solid rgba(0,229,255,0.28);
-    color: var(--cyber-cyan);
-  }
-  .options-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 16px;
-    margin-top: 4px;
-  }
-  .opt-box {
-    background: rgba(0,0,0,0.35);
-    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(0, 0, 0, 0.42);
+    border: 1px solid rgba(0, 229, 255, 0.25);
     border-radius: 10px;
     padding: 12px 14px;
   }
-  .opt-box label {
-    display: block;
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.74rem;
-    color: var(--text-dim);
-    margin-bottom: 7px;
-    letter-spacing: 0.5px;
-  }
-  .opt-box input[type="number"] { width: 100%; }
-  .checkbox-row {
+  .selection-box.show { display: block; }
+  .selection-header {
     display: flex;
+    justify-content: space-between;
     align-items: center;
     gap: 10px;
-    font-size: 0.92rem;
-    padding: 4px 0;
-  }
-  input[type="checkbox"] { accent-color: var(--nf-red); width: 17px; height: 17px; }
-  .actions-row {
-    display: flex;
-    gap: 12px;
     flex-wrap: wrap;
-    margin-top: 18px;
-    align-items: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.86rem;
+    color: var(--cyber-cyan);
+    margin-bottom: 8px;
   }
+  .selection-summary {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    line-height: 1.5;
+    word-break: break-all;
+  }
+
+  /* Controls */
+  .controls-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+  .worker-box {
+    background: rgba(0, 0, 0, 0.38);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 10px 14px;
+    min-width: 190px;
+  }
+  .worker-box label {
+    display: block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+  input[type="number"] {
+    width: 100%;
+    background: rgba(0,0,0,0.6);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: var(--text-main);
+    padding: 9px 11px;
+    border-radius: 7px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.95rem;
+    outline: none;
+  }
+  input[type="number"]:focus {
+    border-color: var(--nf-red);
+    box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.22);
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 9px;
+    padding: 12px 22px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #fff;
+    background: linear-gradient(135deg, #e50914, #a8060f);
+    box-shadow: 0 0 20px rgba(229, 9, 20, 0.35);
+    transition: transform .15s, box-shadow .2s, opacity .15s;
+  }
+  button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 0 28px rgba(229, 9, 20, 0.7); }
+  button:active:not(:disabled) { transform: translateY(0); }
+  button:disabled { opacity: 0.48; cursor: not-allowed; transform: none; }
+  button.ghost {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.26);
+    color: var(--text-main);
+    box-shadow: none;
+  }
+  button.ghost:hover:not(:disabled) {
+    border-color: var(--cyber-cyan);
+    color: var(--cyber-cyan);
+    box-shadow: 0 0 16px rgba(0, 229, 255, 0.25);
+  }
+  button.start-btn {
+    background: linear-gradient(135deg, #00b377, #008f5a);
+    box-shadow: 0 0 22px rgba(0, 255, 156, 0.32);
+    padding: 13px 28px;
+  }
+  button.start-btn:hover:not(:disabled) {
+    box-shadow: 0 0 30px rgba(0, 255, 156, 0.55);
+  }
+  .spacer { flex: 1; }
+
+  /* Stats */
   .stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(3, 1fr);
     gap: 12px;
     margin-bottom: 18px;
   }
+  @media (max-width: 640px) { .stats-grid { grid-template-columns: 1fr; } }
   .stat-card {
-    background: rgba(0,0,0,0.42);
+    background: rgba(0,0,0,0.45);
     border: 1px solid rgba(255,255,255,0.08);
     border-radius: 10px;
-    padding: 12px 14px;
+    padding: 14px 14px;
     text-align: center;
   }
   .stat-num {
     font-family: 'Orbitron', sans-serif;
-    font-size: 1.6rem;
+    font-size: 1.75rem;
     font-weight: 900;
+    line-height: 1.15;
   }
   .stat-label {
     font-family: 'Share Tech Mono', monospace;
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     color: var(--text-dim);
-    margin-top: 2px;
+    margin-top: 3px;
     letter-spacing: 1px;
   }
   .stat-valid .stat-num { color: var(--cyber-green); }
   .stat-invalid .stat-num { color: #ff4d4d; }
-  .stat-skipped .stat-num { color: var(--cyber-cyan); }
+  .stat-status .stat-num { font-size: 1.15rem; color: var(--cyber-cyan); padding-top: 6px; }
+
+  /* Terminal & Results */
   .two-col {
     display: grid;
-    grid-template-columns: 1.05fr 1fr;
+    grid-template-columns: 1.08fr 1fr;
     gap: 18px;
   }
   @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
   .terminal {
     background: #05070a;
-    border: 1px solid rgba(0,255,156,0.25);
+    border: 1px solid rgba(0, 255, 156, 0.26);
     border-radius: 10px;
     padding: 14px;
-    height: 360px;
+    height: 370px;
     overflow-y: auto;
     font-family: 'Share Tech Mono', monospace;
     font-size: 0.8rem;
-    line-height: 1.55;
-    box-shadow: inset 0 0 30px rgba(0,255,156,0.04);
+    line-height: 1.58;
+    box-shadow: inset 0 0 32px rgba(0, 255, 156, 0.04);
   }
   .terminal::-webkit-scrollbar, .results-list::-webkit-scrollbar { width: 7px; }
   .terminal::-webkit-scrollbar-thumb, .results-list::-webkit-scrollbar-thumb {
-    background: rgba(229,9,20,0.45); border-radius: 6px;
+    background: rgba(229, 9, 20, 0.5);
+    border-radius: 6px;
   }
-  .log-line { white-space: pre-wrap; word-break: break-word; }
+  .log-line { white-space: pre-wrap; word-break: break-word; margin-bottom: 2px; }
   .log-line .ts { color: #566573; margin-right: 8px; }
   .log-ok { color: var(--cyber-green); }
   .log-invalid { color: #ff4d4d; }
-  .log-info { color: #ffd166; }
-  .log-cached { color: var(--cyber-cyan); }
+  .log-info { color: var(--cyber-amber); }
   .log-skip { color: #9aa5b1; }
   .log-error { color: #ff2a2a; font-weight: bold; }
+
   .results-list {
-    height: 360px;
+    height: 370px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -341,69 +353,50 @@
     padding-right: 4px;
   }
   .result-item {
-    background: rgba(0,0,0,0.45);
-    border: 1px solid rgba(229,9,20,0.28);
+    background: rgba(0,0,0,0.48);
+    border: 1px solid rgba(229, 9, 20, 0.3);
     border-left: 3px solid var(--nf-red);
     border-radius: 8px;
     padding: 11px 12px;
   }
-  .result-top {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
   .result-path {
     font-family: 'Share Tech Mono', monospace;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: var(--cyber-cyan);
     word-break: break-all;
   }
   .result-meta {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: var(--text-dim);
     margin: 4px 0 7px;
   }
   .result-url {
     font-family: 'Share Tech Mono', monospace;
-    font-size: 0.75rem;
+    font-size: 0.76rem;
     color: #ffb3b3;
     word-break: break-all;
-    background: rgba(229,9,20,0.10);
-    padding: 6px 8px;
+    background: rgba(229, 9, 20, 0.12);
+    padding: 7px 9px;
     border-radius: 6px;
     margin-bottom: 8px;
   }
   .mini-btn {
-    padding: 5px 10px;
+    padding: 6px 11px;
     font-size: 0.68rem;
     border-radius: 6px;
   }
   .empty-state {
     color: var(--text-dim);
     font-family: 'Share Tech Mono', monospace;
-    font-size: 0.82rem;
+    font-size: 0.84rem;
     text-align: center;
-    padding: 40px 10px;
+    padding: 44px 12px;
   }
-  .cold-banner {
-    display: none;
-    background: rgba(255, 209, 102, 0.12);
-    border: 1px solid rgba(255, 209, 102, 0.45);
-    color: #ffd166;
-    padding: 11px 14px;
-    border-radius: 10px;
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.8rem;
-    margin-bottom: 16px;
-  }
-  .cold-banner.show { display: block; }
   footer {
     text-align: center;
-    margin-top: 36px;
+    margin-top: 30px;
     font-family: 'Share Tech Mono', monospace;
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     color: #5d6d7e;
   }
 </style>
@@ -419,64 +412,49 @@
       <div class="brand-icon">🍪</div>
       <div>
         <div class="brand-title">COOKIES EATER</div>
-        <div class="brand-sub">NETFLIX NFToken Scanner // Render Edge</div>
+        <div class="brand-sub">NETFLIX NFTOKEN ENGINE // SPACE EDITION</div>
       </div>
     </div>
-    <div class="status-pill" id="health-pill">
-      <span class="status-dot"></span>
-      <span id="health-text">Checking backend...</span>
+    <div class="sys-pill" id="sys-pill">
+      <span class="sys-dot"></span>
+      <span id="sys-text">SYSTEM READY</span>
     </div>
   </header>
 
-  <div class="cold-banner" id="cold-banner">
-    ⏳ Render free tier spins down after 15 min inactivity. First request may take 30–50 seconds to wake the backend. Please wait...
-  </div>
-
   <div class="card">
-    <div class="section-title">01 // Backend Connection</div>
-    <div class="backend-row">
-      <input type="text" id="backend-url" placeholder="https://your-backend.onrender.com" />
-      <button class="ghost" id="save-backend-btn">Save URL</button>
-      <button class="ghost" id="test-backend-btn">Test Connection</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="section-title">02 // Upload Cookie Archive / Files</div>
+    <div class="section-title">Upload Cookies — Archive, Folder, or .txt Files</div>
     <div class="dropzone" id="dropzone">
       <div class="icon">📦</div>
-      <div class="main-txt">Drag &amp; drop .rar / .zip / .7z / .tar / .txt here</div>
-      <div class="sub-txt">or choose files / folder below — priority: Premium Extra Member → Premium → Standard → Basic → other</div>
+      <div class="main-txt">Drag &amp; drop .rar / .zip / .7z / .tar or a Cookie Folder here</div>
+      <div class="sub-txt">
+        Priority: Premium Extra Member → Premium → Standard → Basic → Others (works with any folder naming)
+      </div>
       <div class="upload-actions">
-        <button class="ghost" id="pick-archive-btn" type="button">Choose Archive / TXT</button>
-        <button class="ghost" id="pick-folder-btn" type="button">Choose Folder</button>
-        <button class="ghost" id="clear-files-btn" type="button">Clear</button>
+        <button class="ghost" id="btn-archive" type="button">📦 Select Archive (.rar .zip .7z .tar)</button>
+        <button class="ghost" id="btn-folder" type="button">📁 Select Cookie Folder</button>
+        <button class="ghost" id="btn-txt" type="button">📄 Select .txt Files</button>
+        <button class="ghost" id="btn-clear" type="button" style="display:none;">✕ Clear</button>
       </div>
-      <input type="file" id="archive-input" accept=".zip,.rar,.7z,.tar,.gz,.tgz,.txt" multiple hidden />
+      <input type="file" id="archive-input" accept=".zip,.rar,.7z,.tar,.gz,.tgz,.tar.gz,.tar.bz2,.tar.xz" hidden />
       <input type="file" id="folder-input" webkitdirectory directory multiple hidden />
-      <div class="file-chip-list" id="file-chips"></div>
+      <input type="file" id="txt-input" accept=".txt,text/plain" multiple hidden />
     </div>
 
-    <div class="options-grid" style="margin-top:18px;">
-      <div class="opt-box">
-        <label>CONCURRENT WORKERS (1–20)</label>
-        <input type="number" id="workers-input" min="1" max="20" value="10" />
+    <div class="selection-box" id="selection-box">
+      <div class="selection-header">
+        <span id="selection-title"></span>
+        <span id="selection-size"></span>
       </div>
-      <div class="opt-box">
-        <label>SCAN OPTIONS</label>
-        <div class="checkbox-row">
-          <input type="checkbox" id="use-cache" checked />
-          <span>Use cache (skip already processed files)</span>
-        </div>
-        <div class="checkbox-row">
-          <input type="checkbox" id="reset-state" />
-          <span>Reset cache before scan</span>
-        </div>
-      </div>
+      <div class="selection-summary" id="selection-summary"></div>
     </div>
 
-    <div class="actions-row">
-      <button id="start-btn" class="green">🚀 START SCAN</button>
+    <div class="controls-row">
+      <div class="worker-box">
+        <label>CONCURRENT WORKERS (1–25 · Default 15)</label>
+        <input type="number" id="workers-input" min="1" max="25" value="15" />
+      </div>
+      <div class="spacer"></div>
+      <button id="start-btn" class="start-btn">🚀 START SCAN</button>
       <button id="download-btn" disabled>⬇ Download Results TXT</button>
     </div>
   </div>
@@ -484,31 +462,27 @@
   <div class="stats-grid">
     <div class="stat-card stat-valid">
       <div class="stat-num" id="stat-valid">0</div>
-      <div class="stat-label">VALID TOKENS</div>
+      <div class="stat-label">VALID URLs</div>
     </div>
     <div class="stat-card stat-invalid">
       <div class="stat-num" id="stat-invalid">0</div>
       <div class="stat-label">INVALID / FAILED</div>
     </div>
-    <div class="stat-card stat-skipped">
-      <div class="stat-num" id="stat-skipped">0</div>
-      <div class="stat-label">SKIPPED / CACHED</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num" id="stat-status" style="font-size:1.1rem;">IDLE</div>
+    <div class="stat-card stat-status">
+      <div class="stat-num" id="stat-status">IDLE</div>
       <div class="stat-label">STATUS</div>
     </div>
   </div>
 
   <div class="two-col">
     <div class="card" style="margin-bottom:0;">
-      <div class="section-title">03 // Live Terminal</div>
+      <div class="section-title">Live Terminal</div>
       <div class="terminal" id="terminal">
         <div class="empty-state">Waiting for scan to start...</div>
       </div>
     </div>
     <div class="card" style="margin-bottom:0;">
-      <div class="section-title">04 // Valid Netflix URLs</div>
+      <div class="section-title">Valid Netflix URLs</div>
       <div class="results-list" id="results-list">
         <div class="empty-state">Valid URLs will appear here live...</div>
       </div>
@@ -516,13 +490,12 @@
   </div>
 
   <footer>
-    COOKIES EATER · Built for Render Free Tier + Persistent Upstash Cache · Netflix NFToken Engine
+    COOKIES EATER · Netflix NFToken Scanner · Render + Cloudflare Edge
   </footer>
 </div>
 
 <script>
-// Optional auto-fill backend URL (edit after deploying Render)
-window.COOKIES_EATER_BACKEND_URL = "https://cookies-eater-api.onrender.com/";
+const BACKEND_URL = "https://cookies-eater-api.onrender.com";
 
 (function starfield() {
   const canvas = document.getElementById('space-canvas');
@@ -533,13 +506,13 @@ window.COOKIES_EATER_BACKEND_URL = "https://cookies-eater-api.onrender.com/";
   function resize() {
     w = canvas.width = window.innerWidth;
     h = canvas.height = window.innerHeight;
-    stars = Array.from({ length: 160 }, () => ({
+    stars = Array.from({ length: 170 }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
       r: Math.random() * 1.5 + 0.3,
-      speed: Math.random() * 0.25 + 0.05,
+      speed: Math.random() * 0.24 + 0.05,
       alpha: Math.random() * 0.7 + 0.2,
-      red: Math.random() > 0.85
+      red: Math.random() > 0.84
     }));
   }
 
@@ -563,141 +536,99 @@ window.COOKIES_EATER_BACKEND_URL = "https://cookies-eater-api.onrender.com/";
   draw();
 })();
 
+const $ = (id) => document.getElementById(id);
+
 const state = {
-  backend: localStorage.getItem('cookies_eater_backend') || '',
-  selectedFiles: [],
+  singleArchive: null,
+  selectedFiles: [], // [{ file, relPath }]
   activeJobId: null,
   pollTimer: null,
   running: false,
 };
 
 let renderedValidCount = 0;
-const $ = (id) => document.getElementById(id);
 
-function initBackendUrl() {
-  const input = $('backend-url');
-  if (state.backend) {
-    input.value = state.backend;
-  } else if (window.COOKIES_EATER_BACKEND_URL) {
-    input.value = window.COOKIES_EATER_BACKEND_URL;
-  }
+/* ---------- System status (silent warmup) ---------- */
+function setSysStatus(text, cls) {
+  $('sys-text').textContent = text;
+  const pill = $('sys-pill');
+  pill.className = 'sys-pill' + (cls ? ' ' + cls : '');
 }
 
-function getBackend() {
-  return ($('backend-url').value || '').trim().replace(/\/+$/, '');
-}
-
-$('save-backend-btn').addEventListener('click', () => {
-  state.backend = getBackend();
-  localStorage.setItem('cookies_eater_backend', state.backend);
-  $('health-text').textContent = 'Saved — testing...';
-  checkHealth();
-});
-
-$('test-backend-btn').addEventListener('click', checkHealth);
-
-async function checkHealth() {
-  const base = getBackend();
-  const pill = $('health-text');
-  const banner = $('cold-banner');
-  if (!base) {
-    pill.textContent = 'No backend URL';
-    return;
-  }
-  pill.textContent = 'Connecting...';
-  banner.classList.remove('show');
-  const start = Date.now();
-  const coldTimer = setTimeout(() => {
-    if (pill.textContent === 'Connecting...') {
-      banner.classList.add('show');
-    }
-  }, 3500);
-
+async function warmup() {
   try {
-    const res = await fetch(`${base}/api/health`, { method: 'GET' });
-    clearTimeout(coldTimer);
-    banner.classList.remove('show');
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    const secs = ((Date.now() - start) / 1000).toFixed(1);
-    pill.textContent = `ONLINE · Upstash: ${data.upstash_connected ? 'ON' : 'OFF'} · ${secs}s`;
-    pill.style.color = 'var(--cyber-green)';
+    setSysStatus('CONNECTING...', 'warn');
+    const res = await fetch(`${BACKEND_URL}/api/health`, { method: 'GET' });
+    if (!res.ok) throw new Error();
+    setSysStatus('SYSTEM READY', '');
   } catch (e) {
-    clearTimeout(coldTimer);
-    banner.classList.add('show');
-    pill.textContent = 'OFFLINE / Cold Start';
-    pill.style.color = '#ff4d4d';
+    setSysStatus('WAKING SERVER...', 'warn');
   }
 }
 
-const dropzone = $('dropzone');
-const archiveInput = $('archive-input');
-const folderInput = $('folder-input');
+/* ---------- Recursive folder traversal for drag & drop ---------- */
+async function traverseEntry(entry, prefix = '') {
+  if (!entry) return [];
+  if (entry.isFile) {
+    return new Promise((resolve) => {
+      entry.file(
+        (file) => resolve([{ file, relPath: prefix + file.name }]),
+        () => resolve([])
+      );
+    });
+  }
+  if (entry.isDirectory) {
+    const reader = entry.createReader();
+    const readAll = () => new Promise((resolve) => {
+      const out = [];
+      const readBatch = () => {
+        reader.readEntries((batch) => {
+          if (!batch.length) resolve(out);
+          else { out.push(...batch); readBatch(); }
+        }, () => resolve(out));
+      };
+      readBatch();
+    });
+    const children = await readAll();
+    let results = [];
+    for (const child of children) {
+      const sub = await traverseEntry(child, prefix + entry.name + '/');
+      results = results.concat(sub);
+    }
+    return results;
+  }
+  return [];
+}
 
-$('pick-archive-btn').addEventListener('click', (e) => {
-  e.stopPropagation();
-  archiveInput.click();
-});
-$('pick-folder-btn').addEventListener('click', (e) => {
-  e.stopPropagation();
-  folderInput.click();
-});
-$('clear-files-btn').addEventListener('click', (e) => {
-  e.stopPropagation();
+const ARCHIVE_EXT_RE = /\.(zip|rar|7z|tar|tar\.gz|tgz|tar\.bz2|tbz2|tar\.xz|txz)$/i;
+
+function isTxtFile(name) {
+  return /\.txt$/i.test(name || '');
+}
+
+function addTxtEntries(items) {
+  for (const item of items) {
+    if (isTxtFile(item.file.name)) {
+      state.selectedFiles.push(item);
+    }
+  }
+  if (state.selectedFiles.length) state.singleArchive = null;
+  renderSelection();
+}
+
+function setSingleArchive(file) {
+  state.singleArchive = file;
+  state.selectedFiles = [{ file, relPath: file.name }];
+  renderSelection();
+}
+
+function clearSelection() {
+  state.singleArchive = null;
   state.selectedFiles = [];
-  renderFileChips();
-});
-dropzone.addEventListener('click', (e) => {
-  if (e.target.closest('button')) return;
-  archiveInput.click();
-});
-
-dropzone.addEventListener('dragover', (e) => {
-  e.preventDefault();
-  dropzone.classList.add('dragover');
-});
-dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-dropzone.addEventListener('drop', (e) => {
-  e.preventDefault();
-  dropzone.classList.remove('dragover');
-  const files = Array.from(e.dataTransfer.files || []);
-  addFiles(files.map(f => ({ file: f, relPath: f.webkitRelativePath || f.name })));
-});
-
-archiveInput.addEventListener('change', () => {
-  const files = Array.from(archiveInput.files || []);
-  addFiles(files.map(f => ({ file: f, relPath: f.name })));
-  archiveInput.value = '';
-});
-
-folderInput.addEventListener('change', () => {
-  const files = Array.from(folderInput.files || []);
-  addFiles(files.map(f => ({ file: f, relPath: f.webkitRelativePath || f.name })));
-  folderInput.value = '';
-});
-
-function addFiles(items) {
-  state.selectedFiles.push(...items);
-  renderFileChips();
-}
-
-function renderFileChips() {
-  const wrap = $('file-chips');
-  wrap.innerHTML = '';
-  if (!state.selectedFiles.length) return;
-
-  state.selectedFiles.slice(0, 40).forEach(item => {
-    const chip = document.createElement('div');
-    chip.className = 'chip';
-    chip.textContent = item.relPath + ' (' + formatBytes(item.file.size) + ')';
-    wrap.appendChild(chip);
-  });
-  if (state.selectedFiles.length > 40) {
-    const more = document.createElement('div');
-    more.className = 'chip';
-    more.textContent = `+${state.selectedFiles.length - 40} more...`;
-    wrap.appendChild(more);
-  }
+  $('archive-input').value = '';
+  $('folder-input').value = '';
+  $('txt-input').value = '';
+  renderSelection();
 }
 
 function formatBytes(bytes) {
@@ -706,6 +637,191 @@ function formatBytes(bytes) {
   return (bytes / 1048576).toFixed(2) + ' MB';
 }
 
+function renderSelection() {
+  const box = $('selection-box');
+  const clearBtn = $('btn-clear');
+
+  if (!state.singleArchive && state.selectedFiles.length === 0) {
+    box.classList.remove('show');
+    clearBtn.style.display = 'none';
+    return;
+  }
+
+  box.classList.add('show');
+  clearBtn.style.display = 'inline-block';
+
+  if (state.singleArchive) {
+    const f = state.singleArchive;
+    $('selection-title').textContent = `📦 Archive Selected: ${f.name}`;
+    $('selection-size').textContent = formatBytes(f.size);
+    $('selection-summary').textContent = 'Will extract archive and scan all .txt cookie files inside.';
+    return;
+  }
+
+  const totalBytes = state.selectedFiles.reduce((sum, it) => sum + it.file.size, 0);
+  const firstPath = state.selectedFiles[0].relPath;
+  const topPart = firstPath.includes('/') ? firstPath.split('/')[0] + '/' : '';
+
+  $('selection-title').textContent =
+    topPart
+      ? `📁 Folder Selected: ${topPart}`
+      : `📄 ${state.selectedFiles.length} .txt File(s) Selected`;
+  $('selection-size').textContent = `${state.selectedFiles.length} .txt file(s) · ${formatBytes(totalBytes)}`;
+
+  const preview = state.selectedFiles.slice(0, 8).map(it => '• ' + it.relPath).join('\n');
+  const more = state.selectedFiles.length > 8
+    ? `\n... +${state.selectedFiles.length - 8} more file(s)`
+    : '';
+  $('selection-summary').textContent = preview + more;
+}
+
+/* ---------- File pickers ---------- */
+$('btn-archive').addEventListener('click', (e) => {
+  e.stopPropagation();
+  $('archive-input').click();
+});
+$('btn-folder').addEventListener('click', (e) => {
+  e.stopPropagation();
+  $('folder-input').click();
+});
+$('btn-txt').addEventListener('click', (e) => {
+  e.stopPropagation();
+  $('txt-input').click();
+});
+$('btn-clear').addEventListener('click', (e) => {
+  e.stopPropagation();
+  clearSelection();
+});
+
+$('archive-input').addEventListener('change', () => {
+  const files = Array.from($('archive-input').files || []);
+  if (files.length) {
+    setSingleArchive(files[0]);
+  }
+  $('archive-input').value = '';
+});
+
+$('txt-input').addEventListener('change', () => {
+  const files = Array.from($('txt-input').files || []);
+  if (files.length) {
+    state.singleArchive = null;
+    state.selectedFiles = [];
+    addTxtEntries(files.map(f => ({ file: f, relPath: f.name })));
+  }
+  $('txt-input').value = '';
+});
+
+$('folder-input').addEventListener('change', () => {
+  const files = Array.from($('folder-input').files || []);
+  $('folder-input').value = '';
+  if (!files.length) return;
+
+  const txtItems = [];
+  const archives = [];
+
+  for (const f of files) {
+    const rel = f.webkitRelativePath || f.name;
+    if (isTxtFile(f.name)) {
+      txtItems.push({ file: f, relPath: rel });
+    } else if (ARCHIVE_EXT_RE.test(f.name)) {
+      archives.push({ file: f, relPath: rel });
+    }
+  }
+
+  if (txtItems.length) {
+    state.singleArchive = null;
+    state.selectedFiles = [];
+    addTxtEntries(txtItems);
+  } else if (archives.length === 1) {
+    setSingleArchive(archives[0].file);
+  } else {
+    clearSelection();
+    alert('No .txt cookie files found inside the selected folder.');
+  }
+});
+
+/* ---------- Drag & Drop with folder recursion ---------- */
+const dropzone = $('dropzone');
+
+dropzone.addEventListener('click', (e) => {
+  if (e.target.closest('button')) return;
+  $('archive-input').click();
+});
+
+dropzone.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  dropzone.classList.add('dragover');
+});
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+dropzone.addEventListener('drop', async (e) => {
+  e.preventDefault();
+  dropzone.classList.remove('dragover');
+
+  const items = Array.from(e.dataTransfer.items || []);
+  const entries = items
+    .map(it => (typeof it.webkitGetAsEntry === 'function' ? it.webkitGetAsEntry() : null))
+    .filter(Boolean);
+
+  if (!entries.length) {
+    // Fallback if browser didn't expose entries
+    const files = Array.from(e.dataTransfer.files || []);
+    if (files.length === 1 && ARCHIVE_EXT_RE.test(files[0].name)) {
+      setSingleArchive(files[0]);
+    } else {
+      const txt = files.filter(f => isTxtFile(f.name)).map(f => ({ file: f, relPath: f.name }));
+      if (txt.length) {
+        state.singleArchive = null;
+        state.selectedFiles = [];
+        addTxtEntries(txt);
+      } else {
+        alert('No .txt files or supported archive found in drop.');
+      }
+    }
+    return;
+  }
+
+  const directFiles = [];
+  const dirEntries = [];
+  for (const en of entries) {
+    if (en.isFile) directFiles.push(en);
+    else if (en.isDirectory) dirEntries.push(en);
+  }
+
+  // If user dropped archives directly
+  const archiveDrops = directFiles.filter(en => ARCHIVE_EXT_RE.test(en.name));
+  if (archiveDrops.length === 1 && dirEntries.length === 0) {
+    const f = await new Promise((res) => archiveDrops[0].file(res, () => res(null)));
+    if (f) setSingleArchive(f);
+    return;
+  }
+
+  // Traverse directories
+  let collected = [];
+  for (const en of dirEntries) {
+    const sub = await traverseEntry(en, '');
+    collected = collected.concat(sub);
+  }
+  // Also collect direct txt files
+  for (const en of directFiles) {
+    if (isTxtFile(en.name)) {
+      const f = await new Promise((res) => en.file(res, () => res(null)));
+      if (f) collected.push({ file: f, relPath: f.name });
+    }
+  }
+
+  const txtCollected = collected.filter(it => isTxtFile(it.file.name));
+  if (txtCollected.length) {
+    state.singleArchive = null;
+    state.selectedFiles = [];
+    addTxtEntries(txtCollected);
+  } else if (collected.length === 1 && ARCHIVE_EXT_RE.test(collected[0].file.name)) {
+    setSingleArchive(collected[0].file);
+  } else {
+    alert('No .txt cookie files found in dropped items.');
+  }
+});
+
+/* ---------- Terminal ---------- */
 function appendLog(msg, ts) {
   const term = $('terminal');
   const empty = term.querySelector('.empty-state');
@@ -717,7 +833,6 @@ function appendLog(msg, ts) {
   let cls = '';
   if (msg.includes('[OK]')) cls = 'log-ok';
   else if (msg.includes('[INVALID]')) cls = 'log-invalid';
-  else if (msg.includes('[CACHED]')) cls = 'log-cached';
   else if (msg.includes('[SKIP]')) cls = 'log-skip';
   else if (msg.includes('[ERROR]')) cls = 'log-error';
   else if (msg.includes('[INFO]') || msg.includes('[WARN]') || msg.includes('[FAIL]')) cls = 'log-info';
@@ -740,6 +855,7 @@ function clearTerminal() {
   $('terminal').innerHTML = '<div class="empty-state">Starting scan...</div>';
 }
 
+/* ---------- Valid URL cards ---------- */
 function renderResultCard(res, idx) {
   const list = $('results-list');
   const empty = list.querySelector('.empty-state');
@@ -748,13 +864,10 @@ function renderResultCard(res, idx) {
   const item = document.createElement('div');
   item.className = 'result-item';
 
-  const top = document.createElement('div');
-  top.className = 'result-top';
   const path = document.createElement('div');
   path.className = 'result-path';
   path.textContent = `#${idx} · ${res.relative_path}`;
-  top.appendChild(path);
-  item.appendChild(top);
+  item.appendChild(path);
 
   const meta = document.createElement('div');
   meta.className = 'result-meta';
@@ -793,33 +906,18 @@ function renderResultCard(res, idx) {
   list.scrollTop = list.scrollHeight;
 }
 
-$('start-btn').addEventListener('click', startScan);
+function updateStats(valid, invalid, status) {
+  $('stat-valid').textContent = valid;
+  $('stat-invalid').textContent = invalid;
+  $('stat-status').textContent = status;
+}
 
-async function startScan() {
-  if (state.running) return;
-  const base = getBackend();
-  if (!base) {
-    alert('Please enter and save your backend URL first.');
-    return;
-  }
-  if (!state.selectedFiles.length) {
-    alert('Please choose an archive (.rar/.zip/.7z/.tar), a .txt file, or a folder.');
-    return;
-  }
-
-  state.running = true;
-  renderedValidCount = 0;
-  $('start-btn').disabled = true;
-  $('download-btn').disabled = true;
-  $('results-list').innerHTML = '<div class="empty-state">Waiting for valid URLs...</div>';
-  clearTerminal();
-  updateStats(0, 0, 0, 'UPLOADING');
-
+/* ---------- Build FormData fresh per attempt ---------- */
+function buildFormData() {
   const form = new FormData();
-  const archiveExtRe = /\.(zip|rar|7z|tar|tar\.gz|tgz|tar\.bz2|tbz2|tar\.xz|txz)$/i;
 
-  if (state.selectedFiles.length === 1 && archiveExtRe.test(state.selectedFiles[0].file.name)) {
-    form.append('archive', state.selectedFiles[0].file, state.selectedFiles[0].file.name);
+  if (state.singleArchive) {
+    form.append('archive', state.singleArchive, state.singleArchive.name);
   } else {
     const relPaths = [];
     for (const item of state.selectedFiles) {
@@ -829,36 +927,93 @@ async function startScan() {
     form.append('relative_paths', JSON.stringify(relPaths));
   }
 
-  form.append('workers', $('workers-input').value || '10');
-  form.append('use_cache', $('use-cache').checked ? 'true' : 'false');
-  form.append('reset_state', $('reset-state').checked ? 'true' : 'false');
+  const workers = Math.max(1, Math.min(25, parseInt($('workers-input').value || '15', 10)));
+  form.append('workers', String(workers));
+  return form;
+}
 
-  appendLog('[INFO] Uploading files to backend...', null);
+/* ---------- Upload with cold-start retry ---------- */
+async function uploadWithRetry(maxAttempts = 5) {
+  let lastErr = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/scan`, {
+        method: 'POST',
+        body: buildFormData(),
+      });
+
+      if (res.status === 502 || res.status === 503 || res.status === 504) {
+        throw new Error(`Server waking up (HTTP ${res.status})`);
+      }
+
+      if (!res.ok) {
+        let detail = '';
+        try {
+          const j = await res.json();
+          detail = j.detail || JSON.stringify(j);
+        } catch {
+          detail = await res.text();
+        }
+        const err = new Error(`HTTP ${res.status}: ${detail}`);
+        err.noRetry = true;
+        throw err;
+      }
+
+      return await res.json();
+    } catch (e) {
+      lastErr = e;
+      if (e.noRetry) throw e;
+      if (attempt < maxAttempts) {
+        appendLog(`[INFO] Server cold start / connection issue — retrying upload (${attempt}/${maxAttempts}) in 3s...`, null);
+        await new Promise(r => setTimeout(r, 3000));
+      }
+    }
+  }
+  throw lastErr || new Error('Upload failed');
+}
+
+/* ---------- Start Scan ---------- */
+$('start-btn').addEventListener('click', startScan);
+
+async function startScan() {
+  if (state.running) return;
+
+  if (!state.singleArchive && state.selectedFiles.length === 0) {
+    alert('Please select an archive (.rar/.zip/.7z/.tar), a cookie folder, or .txt file(s).');
+    return;
+  }
+
+  state.running = true;
+  renderedValidCount = 0;
+  state.activeJobId = null;
+  $('start-btn').disabled = true;
+  $('download-btn').disabled = true;
+  $('results-list').innerHTML = '<div class="empty-state">Waiting for valid URLs...</div>';
+  clearTerminal();
+  updateStats(0, 0, 'UPLOADING');
+
+  appendLog('[INFO] Uploading selection to scanner...', null);
 
   try {
-    const res = await fetch(`${base}/api/scan`, { method: 'POST', body: form });
-    if (!res.ok) {
-      const errText = await res.text();
-      throw new Error(`HTTP ${res.status}: ${errText}`);
-    }
-    const data = await res.json();
+    const data = await uploadWithRetry();
     state.activeJobId = data.job_id;
     appendLog(`[INFO] Job created: ${data.job_id} (${data.input_label})`, null);
-    updateStats(0, 0, 0, 'RUNNING');
-    pollJob(base, data.job_id);
+    updateStats(0, 0, 'RUNNING');
+    pollJob(data.job_id);
   } catch (e) {
     appendLog(`[ERROR] ${e.message}`, null);
-    updateStats(0, 0, 0, 'FAILED');
+    updateStats(0, 0, 'FAILED');
     state.running = false;
     $('start-btn').disabled = false;
   }
 }
 
-async function pollJob(base, jobId) {
+/* ---------- Poll live job ---------- */
+async function pollJob(jobId) {
   if (state.pollTimer) clearTimeout(state.pollTimer);
 
   try {
-    const res = await fetch(`${base}/api/jobs/${jobId}`);
+    const res = await fetch(`${BACKEND_URL}/api/jobs/${jobId}`);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const job = await res.json();
 
@@ -880,7 +1035,6 @@ async function pollJob(base, jobId) {
     updateStats(
       stats.valid || 0,
       stats.invalid || 0,
-      stats.skipped || 0,
       (job.status || 'RUNNING').toUpperCase()
     );
 
@@ -891,6 +1045,7 @@ async function pollJob(base, jobId) {
       $('start-btn').disabled = false;
       return;
     }
+
     if (job.status === 'failed') {
       appendLog(`[ERROR] Job failed: ${job.error || 'unknown error'}`, null);
       state.running = false;
@@ -898,26 +1053,18 @@ async function pollJob(base, jobId) {
       return;
     }
 
-    state.pollTimer = setTimeout(() => pollJob(base, jobId), 800);
+    state.pollTimer = setTimeout(() => pollJob(jobId), 750);
   } catch (e) {
-    appendLog(`[WARN] Poll error (retrying): ${e.message}`, null);
-    state.pollTimer = setTimeout(() => pollJob(base, jobId), 1500);
+    appendLog(`[WARN] Poll issue (retrying): ${e.message}`, null);
+    state.pollTimer = setTimeout(() => pollJob(jobId), 1500);
   }
 }
 
-function updateStats(valid, invalid, skipped, status) {
-  $('stat-valid').textContent = valid;
-  $('stat-invalid').textContent = invalid;
-  $('stat-skipped').textContent = skipped;
-  $('stat-status').textContent = status;
-}
-
+/* ---------- Download ---------- */
 $('download-btn').addEventListener('click', async () => {
-  const base = getBackend();
-  if (!base || !state.activeJobId) return;
+  if (!state.activeJobId) return;
   try {
-    const url = `${base}/api/jobs/${state.activeJobId}/download`;
-    const res = await fetch(url);
+    const res = await fetch(`${BACKEND_URL}/api/jobs/${state.activeJobId}/download`);
     if (!res.ok) throw new Error('Download failed');
     const blob = await res.blob();
     const cd = res.headers.get('Content-Disposition') || '';
@@ -937,10 +1084,8 @@ $('download-btn').addEventListener('click', async () => {
   }
 });
 
-initBackendUrl();
-if (getBackend()) checkHealth();
+/* ---------- Init ---------- */
+warmup();
 </script>
 </body>
 </html>
-
-// window.COOKIES_EATER_BACKEND_URL = "https://your-backend.onrender.com";
