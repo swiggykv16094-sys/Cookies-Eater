@@ -191,7 +191,7 @@
   }
   .dropzone h3 { margin: 0 0 6px; font-size: 1.06rem; font-weight: 600; }
   .dropzone p {
-    margin: 0 auto 16px; max-width: 640px;
+    margin: 0 auto 14px; max-width: 660px;
     color: var(--muted); font-size: 0.84rem; line-height: 1.55;
   }
   .btn-row {
@@ -251,6 +251,12 @@
   .btn.big {
     padding: 13px 20px; font-size: 0.9rem; border-radius: 13px;
   }
+  .multi-hint {
+    margin-top: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.67rem;
+    color: #6f7b91;
+  }
   .file-summary {
     display: flex; justify-content: space-between; align-items: center;
     gap: 12px; flex-wrap: wrap; margin-top: 14px;
@@ -275,11 +281,11 @@
   .link-btn:hover { color: #fff; background: rgba(255,31,45,0.12); }
   .chips {
     display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
-    max-height: 160px; overflow-y: auto; padding-right: 4px;
+    max-height: 170px; overflow-y: auto; padding-right: 4px;
   }
   .chip {
     display: inline-flex; align-items: center; gap: 8px;
-    max-width: 340px; padding: 5px 9px; border-radius: 999px;
+    max-width: 360px; padding: 5px 9px; border-radius: 999px;
     border: 1px solid rgba(88,230,255,0.18);
     background: rgba(88,230,255,0.055);
     font-family: 'JetBrains Mono', monospace;
@@ -461,7 +467,7 @@
     display: flex; flex-direction: column; gap: 10px; pointer-events: none;
   }
   .toast {
-    pointer-events: auto; max-width: 360px; padding: 12px 14px;
+    pointer-events: auto; max-width: 380px; padding: 12px 14px;
     border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);
     background: rgba(16,20,32,0.96); color: #fff;
     font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
@@ -518,10 +524,10 @@
           <path d="M20 16.5A4.5 4.5 0 0 0 17.5 8h-1.1A7 7 0 1 0 4 14.9"/>
         </svg>
       </div>
-      <h3>Drag &amp; drop files / folders / archives here</h3>
+      <h3>Drag &amp; drop multiple folders, files, or archives here</h3>
       <p>
-        Or use the buttons below to manually select individual or multiple folders, multiple <code>.txt</code> files, or an archive.
-        Nested subfolders are scanned automatically.
+        Or use the buttons below to manually select folders, multiple <code>.txt</code> files, or an archive.
+        Nested subfolders are scanned automatically. Drop anywhere on the page to add.
       </p>
       <div class="btn-row">
         <button class="btn ghost" id="pick-folder-btn" type="button">
@@ -534,8 +540,11 @@
         </button>
         <button class="btn subtle" id="clear-files-btn" type="button">Clear All</button>
       </div>
+      <div class="multi-hint">
+        Multi-folder tip: click “Add Folder(s)” multiple times (it accumulates), select a parent folder, or drag &amp; drop multiple folders at once.
+      </div>
 
-      <!-- Folder fallback input: NO multiple attribute so Chrome/Edge always shows "Select Folder" -->
+      <!-- Folder fallback input: single folder per dialog, repeatable via button -->
       <input type="file" id="folder-input" webkitdirectory="" directory="" hidden />
       <!-- Unified file input: allows selecting 1 or multiple .txt files OR archives -->
       <input type="file" id="file-input" multiple hidden />
@@ -690,7 +699,7 @@ function toast(msg, type = "info") {
   setTimeout(() => {
     el.classList.remove("show");
     setTimeout(() => el.remove(), 260);
-  }, 3600);
+  }, 3800);
 }
 
 function formatBytes(bytes) {
@@ -742,7 +751,7 @@ function setTxtFilesMode(items) {
   }
   const added = pushFiles(items);
   if (added > 0) {
-    toast(`Added ${added} .txt file${added > 1 ? "s" : ""}.`, "success");
+    toast(`Added ${added} .txt file${added > 1 ? "s" : ""}. Total: ${state.selectedFiles.length} file(s).`, "success");
   } else {
     toast("Those files are already in the list.", "info");
   }
@@ -765,7 +774,7 @@ function renderFiles() {
   $("file-count").textContent = `${n} file${n > 1 ? "s" : ""} selected`;
   $("file-hint").textContent = archiveMode ? "Archive Mode" : "Folder / .txt Mode";
 
-  const limit = 60;
+  const limit = 80;
   state.selectedFiles.slice(0, limit).forEach((item) => {
     const chip = document.createElement("div");
     chip.className = "chip" + (archiveMode ? " archive" : "");
@@ -792,8 +801,7 @@ function renderFiles() {
   }
 }
 
-// --- Folder Picker (supports multiple folder additions + recursive subfolders) ---
-
+// --- Modern Directory Traversal (recursive, unlimited entries) ---
 async function traverseDirectoryHandle(dirHandle, prefix, out) {
   for await (const [name, handle] of dirHandle.entries()) {
     const rel = prefix ? `${prefix}/${name}` : name;
@@ -817,19 +825,19 @@ async function addFolderModern() {
     const items = [];
     await traverseDirectoryHandle(dirHandle, dirHandle.name, items);
     if (!items.length) {
-      toast("No .txt files found inside that folder.", "error");
+      toast(`No .txt files found inside "${dirHandle.name}".`, "error");
       return true;
     }
     if (hasArchiveSelected()) clearSelection();
     const added = pushFiles(items);
     if (added > 0) {
-      toast(`Added ${added} .txt file${added > 1 ? "s" : ""} from "${dirHandle.name}".`, "success");
+      toast(`Added ${added} .txt file${added > 1 ? "s" : ""} from "${dirHandle.name}". Total: ${state.selectedFiles.length} file(s).`, "success");
     } else {
-      toast("Those files are already added.", "info");
+      toast(`Files from "${dirHandle.name}" are already added.`, "info");
     }
     return true;
   } catch (err) {
-    if (err && err.name === "AbortError") return true; // user cancelled
+    if (err && err.name === "AbortError") return true;
     return false;
   }
 }
@@ -846,14 +854,16 @@ $("pick-folder-btn").addEventListener("click", async (e) => {
   }
 });
 
-// Fallback folder input (webkitdirectory)
+// Fallback folder input (webkitdirectory): accumulates on each selection
 folderInput.addEventListener("change", () => {
   const files = Array.from(folderInput.files || []);
   folderInput.value = "";
   if (!files.length) return;
+
   const items = files
     .filter((f) => isTxtName(f.name))
     .map((f) => ({ file: f, relPath: f.webkitRelativePath || f.name }));
+
   if (!items.length) {
     toast("No .txt files found in that folder.", "error");
     return;
@@ -861,7 +871,7 @@ folderInput.addEventListener("change", () => {
   if (hasArchiveSelected()) clearSelection();
   const added = pushFiles(items);
   if (added > 0) {
-    toast(`Added ${added} .txt file${added > 1 ? "s" : ""} from folder.`, "success");
+    toast(`Added ${added} .txt file${added > 1 ? "s" : ""} from folder. Total: ${state.selectedFiles.length} file(s).`, "success");
   } else {
     toast("Those files are already added.", "info");
   }
@@ -912,25 +922,21 @@ $("clear-files-btn").addEventListener("click", (e) => {
 });
 $("clear-files-btn-2").addEventListener("click", clearSelection);
 
-dropzone.addEventListener("dragover", (e) => {
-  e.preventDefault();
-  dropzone.classList.add("dragover");
-});
-dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
-
+// --- Drag & Drop (works globally on page, recursively for multiple folders/files/archives) ---
 function readAllEntries(reader) {
   return new Promise((resolve, reject) => {
-    const entries = [];
-    function read() {
+    const all = [];
+    function step() {
       reader.readEntries((batch) => {
-        if (!batch.length) resolve(entries);
-        else {
-          entries.push(...batch);
-          read();
+        if (!batch.length) {
+          resolve(all);
+        } else {
+          all.push(...batch);
+          step();
         }
       }, reject);
     }
-    read();
+    step();
   });
 }
 
@@ -973,7 +979,7 @@ function handleDropped(result) {
     if (hasArchiveSelected()) clearSelection();
     const added = pushFiles(txt);
     if (added > 0) {
-      toast(`Added ${added} .txt file${added > 1 ? "s" : ""} from drop.`, "success");
+      toast(`Added ${added} .txt file${added > 1 ? "s" : ""} from drop. Total: ${state.selectedFiles.length} file(s).`, "success");
     } else {
       toast("Those files are already in the list.", "info");
     }
@@ -982,26 +988,72 @@ function handleDropped(result) {
   }
 }
 
-dropzone.addEventListener("drop", async (e) => {
-  e.preventDefault();
-  dropzone.classList.remove("dragover");
-
-  const items = Array.from(e.dataTransfer.items || []);
+async function processDropEvent(e) {
+  const dt = e.dataTransfer;
+  if (!dt) return;
   const result = { txt: [], archives: [] };
 
-  if (items.length && items[0].webkitGetAsEntry) {
-    for (const item of items) {
+  // CRITICAL: synchronously capture entries BEFORE any await
+  const items = Array.from(dt.items || []);
+  const entries = [];
+  let hasEntryApi = false;
+  for (const item of items) {
+    if (item.kind === "file" && typeof item.webkitGetAsEntry === "function") {
+      hasEntryApi = true;
       const entry = item.webkitGetAsEntry();
-      if (entry) await traverseEntry(entry, "", result);
-    }
-  } else {
-    const files = Array.from(e.dataTransfer.files || []);
-    for (const f of files) {
-      if (isArchiveName(f.name)) result.archives.push({ file: f, relPath: f.name });
-      else if (isTxtName(f.name)) result.txt.push({ file: f, relPath: f.name });
+      if (entry) entries.push(entry);
     }
   }
+
+  if (hasEntryApi && entries.length > 0) {
+    for (const entry of entries) {
+      try {
+        await traverseEntry(entry, "", result);
+      } catch (err) {}
+    }
+  } else if (dt.files && dt.files.length > 0) {
+    for (const f of Array.from(dt.files)) {
+      if (isArchiveName(f.name)) {
+        result.archives.push({ file: f, relPath: f.name });
+      } else if (isTxtName(f.name)) {
+        result.txt.push({ file: f, relPath: f.name });
+      }
+    }
+  }
+
   handleDropped(result);
+}
+
+let dragDepth = 0;
+
+window.addEventListener("dragenter", (e) => {
+  e.preventDefault();
+  dragDepth++;
+  dropzone.classList.add("dragover");
+});
+
+window.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  if (e.dataTransfer) {
+    try { e.dataTransfer.dropEffect = "copy"; } catch (_) {}
+  }
+  dropzone.classList.add("dragover");
+});
+
+window.addEventListener("dragleave", (e) => {
+  e.preventDefault();
+  dragDepth--;
+  if (dragDepth <= 0) {
+    dragDepth = 0;
+    dropzone.classList.remove("dragover");
+  }
+});
+
+window.addEventListener("drop", async (e) => {
+  e.preventDefault();
+  dragDepth = 0;
+  dropzone.classList.remove("dragover");
+  await processDropEvent(e);
 });
 
 // --- Terminal & Results ---
@@ -1020,7 +1072,12 @@ function appendLog(msg, ts) {
   else if (msg.includes("[ERROR]")) cls = "log-error";
   else if (msg.includes("[INFO]") || msg.includes("[WARN]") || msg.includes("[FAIL]")) cls = "log-info";
 
-  const timeStr = ts || new Date().toTimeString().slice(0, 8);
+  const timeStr = ts || new Date().toLocaleTimeString("en-IN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  });
   const spanTs = document.createElement("span");
   spanTs.className = "ts";
   spanTs.textContent = `[${timeStr}]`;
